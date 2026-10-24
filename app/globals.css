@@ -307,10 +307,11 @@ p {
   object-position: center 22%;
   display: block;
   filter: grayscale(100%) brightness(0.92) contrast(1.05);
-  transition: filter 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: filter 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.sc-portrait-container:hover .sc-portrait-img {
+.sc-portrait-container:hover .sc-portrait-img,
+.sc-portrait-container.is-active .sc-portrait-img {
   filter: grayscale(0%) brightness(0.68) contrast(1.15);
   transform: scale(1.02);
 }
@@ -720,15 +721,31 @@ p {
     grid-template-columns: 1fr;
     gap: 40px;
     min-height: auto;
+    text-align: center;
   }
   .sc-hero-stage {
     order: 2;
+    display: flex;
+    justify-content: center;
+    width: 100%;
   }
   .sc-hero-copy {
     order: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-inline: auto;
+  }
+  .sc-hero-actions {
+    justify-content: center;
+  }
+  .sc-hero-spec-strip {
+    justify-content: center;
   }
   .sc-portrait-container {
     max-width: 340px;
+    margin-inline: auto;
   }
   .sc-portrait-lens {
     height: 400px;
@@ -752,17 +769,22 @@ p {
     gap: 32px;
   }
   .sc-hero-heading {
-    font-size: 2.25rem;
-    line-height: 1.1;
+    font-size: 2.15rem;
+    line-height: 1.15;
+    text-align: center;
   }
   .sc-hero-lead {
     font-size: 0.95rem;
     line-height: 1.65;
+    text-align: center;
   }
   .sc-hero-actions {
     flex-direction: column;
     align-items: stretch;
+    width: 100%;
+    max-width: 320px;
     gap: 12px;
+    margin-inline: auto;
   }
   .sc-hero-actions .sc-btn {
     justify-content: center;
@@ -770,14 +792,15 @@ p {
   }
   .sc-hero-spec-strip {
     flex-wrap: wrap;
+    justify-content: center;
     gap: 8px 12px;
   }
   .sc-portrait-container {
-    max-width: 280px;
+    max-width: 290px;
     margin-inline: auto;
   }
   .sc-portrait-lens {
-    height: 340px;
+    height: 350px;
   }
   .sc-float-card {
     display: none;

@@ -7,9 +7,18 @@ export function ScrollCraftHero({ onExploreWork }: { onExploreWork: () => void }
   const containerRef = useRef<HTMLDivElement>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [scrollY, setScrollY] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isPortraitActive, setIsPortraitActive] = useState(false);
 
   useEffect(() => {
     let ticking = false;
+
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 1024);
+    };
+
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
 
     const handleScroll = () => {
       if (!ticking) {
@@ -22,6 +31,7 @@ export function ScrollCraftHero({ onExploreWork }: { onExploreWork: () => void }
     };
 
     const handleMouseMove = (e: MouseEvent) => {
+      if (window.innerWidth <= 1024) return; // disable motion parallax on mobile
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
@@ -33,16 +43,16 @@ export function ScrollCraftHero({ onExploreWork }: { onExploreWork: () => void }
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     return () => {
+      window.removeEventListener('resize', checkMobile);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('mousemove', handleMouseMove);
     };
   }, []);
 
-  // Parallax offsets (scaled down on reduced motion or mobile)
+  // Parallax offsets (disabled on mobile)
   const isScrolledPast = scrollY > 800;
-  const portraitParallax = isScrolledPast ? 0 : scrollY * 0.12;
-  const floatingBadgeParallax = isScrolledPast ? 0 : scrollY * -0.22;
-  const bgGridParallax = isScrolledPast ? 0 : scrollY * 0.05;
+  const portraitParallax = isMobile || isScrolledPast ? 0 : scrollY * 0.12;
+  const bgGridParallax = isMobile || isScrolledPast ? 0 : scrollY * 0.05;
 
   return (
     <section
@@ -54,7 +64,7 @@ export function ScrollCraftHero({ onExploreWork }: { onExploreWork: () => void }
       <div
         className="sc-hero-bg-grid"
         style={{
-          transform: `translate3d(${mousePos.x * 12}px, ${mousePos.y * 12 + bgGridParallax}px, 0)`,
+          transform: isMobile ? 'none' : `translate3d(${mousePos.x * 12}px, ${mousePos.y * 12 + bgGridParallax}px, 0)`,
         }}
         aria-hidden="true"
       >
@@ -115,9 +125,12 @@ export function ScrollCraftHero({ onExploreWork }: { onExploreWork: () => void }
       <div className="sc-hero-stage" aria-hidden="true">
         {/* Portrait Main Frame */}
         <div
-          className="sc-portrait-container"
+          className={`sc-portrait-container ${isPortraitActive ? 'is-active' : ''}`}
+          onClick={() => setIsPortraitActive(prev => !prev)}
           style={{
-            transform: `perspective(1000px) rotateY(${mousePos.x * 4}deg) rotateX(${-mousePos.y * 4}deg) translate3d(0, ${portraitParallax}px, 0)`,
+            transform: isMobile
+              ? 'none'
+              : `perspective(1000px) rotateY(${mousePos.x * 4}deg) rotateX(${-mousePos.y * 4}deg) translate3d(0, ${portraitParallax}px, 0)`,
           }}
         >
           <div className="sc-portrait-lens">
