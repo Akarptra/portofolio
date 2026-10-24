@@ -718,16 +718,20 @@ p {
 @media (max-width: 1024px) {
   .sc-hero-root {
     grid-template-columns: 1fr;
-    gap: 48px;
+    gap: 40px;
+    min-height: auto;
   }
   .sc-hero-stage {
-    order: -1;
+    order: 2;
+  }
+  .sc-hero-copy {
+    order: 1;
   }
   .sc-portrait-container {
-    max-width: 360px;
+    max-width: 340px;
   }
   .sc-portrait-lens {
-    height: 420px;
+    height: 400px;
   }
   .sc-pipeline-scrub-bar {
     grid-template-columns: repeat(2, 1fr);
@@ -743,18 +747,37 @@ p {
 
 @media (max-width: 640px) {
   .sc-hero-root {
-    padding-top: 30px;
-    padding-bottom: 50px;
-    gap: 36px;
+    padding-top: 36px;
+    padding-bottom: 48px;
+    gap: 32px;
   }
   .sc-hero-heading {
-    font-size: 2.5rem;
+    font-size: 2.25rem;
+    line-height: 1.1;
+  }
+  .sc-hero-lead {
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  .sc-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .sc-hero-actions .sc-btn {
+    justify-content: center;
+    width: 100%;
+  }
+  .sc-hero-spec-strip {
+    flex-wrap: wrap;
+    gap: 8px 12px;
   }
   .sc-portrait-container {
-    max-width: 100%;
+    max-width: 280px;
+    margin-inline: auto;
   }
   .sc-portrait-lens {
-    height: 380px;
+    height: 340px;
   }
   .sc-float-card {
     display: none;
