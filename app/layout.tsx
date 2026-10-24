@@ -5,8 +5,12 @@ export const metadata: Metadata = {
   title: "Raka Putra Pratidina — Machine Learning & AI Systems",
   description: "Explore Raka Putra Pratidina's machine learning applications, NLP research at BRIN, AI agents, and cloud infrastructure projects.",
   icons: {
-    icon: "/favicon.svg",
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/images/logo-r.jpg", type: "image/jpeg" }
+    ],
     shortcut: "/favicon.svg",
+    apple: "/images/logo-r.jpg",
   },
 };
 

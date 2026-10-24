@@ -102,7 +102,8 @@ export default function Home() {
       <header className="site-header">
         <div className="container nav-wrap">
           <a className="wordmark" href="/" aria-label="Raka Putra, home" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
-            raka<span>.</span>
+            <img src="/images/logo-r.jpg" alt="Logo" width={32} height={32} className="wordmark-logo" />
+            <span>raka.</span>
           </a>
           <nav className={'navigation' + (menu ? ' is-open' : '')} aria-label="Main navigation">
             {[['Work', 'work'], ['About', 'about'], ['Experience', 'experience'], ['Credentials', 'certification']].map(([label, id]) => (
@@ -313,7 +314,8 @@ export default function Home() {
 
       <footer className="container site-footer">
         <a className="wordmark" href="/" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
-          raka<span>.</span>
+          <img src="/images/logo-r.jpg" alt="Logo" width={28} height={28} className="wordmark-logo" />
+          <span>raka.</span>
         </a>
         <span>© {new Date().getFullYear()} Raka Putra Pratidina</span>
         <a href="/" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Back to top <LuArrowUpRight size={14} /></a>

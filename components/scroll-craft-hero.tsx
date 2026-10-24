@@ -64,11 +64,6 @@ export function ScrollCraftHero({ onExploreWork }: { onExploreWork: () => void }
 
       {/* Layer 1: Left Semantic Content & Copy */}
       <div className="sc-hero-copy">
-        <div className="sc-status-pill">
-          <span className="sc-pulse-dot" />
-          <span>Available for High-Impact Roles & Systems Consulting</span>
-        </div>
-
         <p className="sc-hero-greeting">
           Hi, I’m Raka Putra Pratidina
         </p>
