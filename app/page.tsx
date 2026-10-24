@@ -8,7 +8,6 @@ import { projects, type Project } from './projects';
 import { CertificationSection } from './certification-section';
 import { ScrollProgressBar } from '@/components/scroll-progress-bar';
 import { ScrollCraftHero } from '@/components/scroll-craft-hero';
-import { SystemPipelineScrubber } from '@/components/system-pipeline-scrubber';
 
 const skillGroups = [
   { Icon: LuCpu, title: 'Machine Learning & Neural Architectures', text: 'Evaluated NLP sentiment models, recommendation engines, and custom loss functions.', tags: ['Python', 'TensorFlow', 'Scikit-learn', 'NLP', 'Pandas', 'Bi-LSTM'] },
@@ -106,7 +105,7 @@ export default function Home() {
             raka<span>.</span>
           </a>
           <nav className={'navigation' + (menu ? ' is-open' : '')} aria-label="Main navigation">
-            {[['Architecture', 'pipeline'], ['Work', 'work'], ['About', 'about'], ['Experience', 'experience'], ['Credentials', 'certification']].map(([label, id]) => (
+            {[['Work', 'work'], ['About', 'about'], ['Experience', 'experience'], ['Credentials', 'certification']].map(([label, id]) => (
               <a href={'#' + id} key={id} onClick={(e) => { e.preventDefault(); scrollTo(id); setMenu(false) }}>{label}</a>
             ))}
             <a className="nav-contact" href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('contact'); setMenu(false) }}>
@@ -129,11 +128,6 @@ export default function Home() {
           <div className="org"><strong>BRIN</strong><span>Research &amp; innovation</span></div>
           <div className="org"><strong>Coding Camp<span className="accent">.</span></strong><span>Powered by DBS Foundation</span></div>
           <div className="org gdsc"><LuCode /><div><strong>Google Developer<br />Student Clubs</strong><span>UNIKOM</span></div></div>
-        </div>
-
-        {/* Signature Move: Interactive Autonomous Pipeline Scrubber */}
-        <div id="pipeline">
-          <SystemPipelineScrubber />
         </div>
 
         {/* Selected Work Section */}

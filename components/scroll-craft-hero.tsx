@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { LuArrowDown, LuDownload, LuMapPin, LuTerminal, LuCpu, LuShieldCheck, LuActivity } from 'react-icons/lu';
+import { LuArrowDown, LuDownload, LuMapPin, LuCpu, LuTerminal } from 'react-icons/lu';
 
 export function ScrollCraftHero({ onExploreWork }: { onExploreWork: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -118,16 +118,6 @@ export function ScrollCraftHero({ onExploreWork }: { onExploreWork: () => void }
 
       {/* Layer 2: Dimensional Layered Subject Plane */}
       <div className="sc-hero-stage" aria-hidden="true">
-        {/* Architectural Watermark Typography behind the portrait */}
-        <div
-          className="sc-stage-watermark"
-          style={{
-            transform: `translate3d(${mousePos.x * -8}px, ${scrollY * 0.08}px, 0)`,
-          }}
-        >
-          AUTONOMOUS // AGENTS
-        </div>
-
         {/* Portrait Main Frame */}
         <div
           className="sc-portrait-container"
@@ -152,39 +142,6 @@ export function ScrollCraftHero({ onExploreWork }: { onExploreWork: () => void }
                 <span className="sc-portrait-name">Raka Putra Pratidina</span>
                 <span className="sc-portrait-tagline">AI Systems & ML Engineer</span>
               </div>
-              <div className="sc-portrait-badge">
-                <LuShieldCheck size={16} />
-                <span>VERIFIED</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Layer 3: Floating Telemetry Nodes (Independent Parallax Rates) */}
-          <div
-            className="sc-float-card sc-float-top-right"
-            style={{
-              transform: `translate3d(${mousePos.x * 14}px, ${mousePos.y * 14 + floatingBadgeParallax}px, 20px)`,
-            }}
-          >
-            <div className="sc-float-icon-wrap">
-              <LuActivity size={16} />
-            </div>
-            <div>
-              <div className="sc-float-label">SYSTEM TELEMETRY</div>
-              <div className="sc-float-val">99.98% Uptime · &lt;10s Alert</div>
-            </div>
-          </div>
-
-          <div
-            className="sc-float-card sc-float-bottom-left"
-            style={{
-              transform: `translate3d(${mousePos.x * -12}px, ${mousePos.y * -12 + floatingBadgeParallax * 0.8}px, 25px)`,
-            }}
-          >
-            <div className="sc-float-pulse-dot" />
-            <div>
-              <div className="sc-float-label">ACTIVE RADAR</div>
-              <div className="sc-float-val">Akar Poros / AlertFlow Engine</div>
             </div>
           </div>
         </div>
