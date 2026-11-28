@@ -31,10 +31,12 @@ function BrinVisual() {
   return (
     <div className="brin-carousel">
       <div className={'brin-slide' + (slide === 0 ? ' is-active' : '')}>
-        <div className="brin-shot">
-          <div className="browser-bar"><span /><span /><span /><p>brin-project-kp.vercel.app</p></div>
-          <img src="/images/brin-dashboard.jpg" alt="BRIN autonomous vehicle sentiment dashboard" loading="lazy" />
-        </div>
+        <img
+          className="brin-full"
+          src="/images/brin-dashboard.jpg"
+          alt="BRIN autonomous vehicle sentiment dashboard"
+          loading="lazy"
+        />
       </div>
       <div className={'brin-slide' + (slide === 1 ? ' is-active' : '')}>
         <div className="research-data">
