@@ -818,7 +818,7 @@ p {
 .brin-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility .55s;pointer-events:none}
 .brin-slide.is-active{opacity:1;visibility:visible;pointer-events:auto}
 .brin-slide .research-data{height:100%}
-.brin-shot{max-width:440px;width:85%;margin:0 auto;border-radius:8px;overflow:hidden;background:#fff;border:1px solid #ffffff99;box-shadow:0 14px 35px #14351629;transform:translateY(8px) rotate(-1deg);transition:transform .4s}
+.brin-shot{max-width:425px;width:85%;margin:0 auto;border-radius:8px;overflow:hidden;background:#fff;border:1px solid #ffffff99;box-shadow:0 14px 35px #14351629;transform:translateY(8px) rotate(-1deg);transition:transform .4s}
 .research-visual:hover .brin-shot{transform:translateY(2px) rotate(0)}
 .brin-shot img{width:100%;height:auto;display:block}
 .brin-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:3}
