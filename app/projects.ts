@@ -12,6 +12,8 @@ export type Project = {
   note?: string;
   link?: string;
   linkLabel?: string;
+  secondaryLink?: string;
+  secondaryLinkLabel?: string;
   badge?: string;
 };
 
@@ -90,6 +92,8 @@ export const projects: Project[] = [
     flow: ['Reddit + YouTube', 'Processing & labeling', 'Bi-LSTM + GloVe', 'Evaluation & dashboard'],
     link: '/documents/autonomous-vehicle-research.pdf',
     linkLabel: 'Read research report',
+    secondaryLink: 'https://brin-project-kp.vercel.app',
+    secondaryLinkLabel: 'Visit live dashboard',
   },
   {
     id: 'homelab',

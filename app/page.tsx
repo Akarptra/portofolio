@@ -176,6 +176,11 @@ export default function Home() {
                         {p.linkLabel || 'Visit project'} <LuArrowUpRight size={15} />
                       </a>
                     )}
+                    {p.secondaryLink && (
+                      <a href={p.secondaryLink} target="_blank" rel="noopener noreferrer">
+                        {p.secondaryLinkLabel || 'Visit project'} <LuArrowUpRight size={15} />
+                      </a>
+                    )}
                   </div>
                 </div>
               </article>
@@ -353,6 +358,12 @@ export default function Home() {
               {selected.link && (
                 <a className="button primary case-action" href={selected.link} target="_blank" rel="noopener noreferrer">
                   {selected.linkLabel || 'Visit project'}
+                  <LuArrowUpRight size={17} />
+                </a>
+              )}
+              {selected.secondaryLink && (
+                <a className="button secondary case-action" href={selected.secondaryLink} target="_blank" rel="noopener noreferrer">
+                  {selected.secondaryLinkLabel || 'Visit project'}
                   <LuArrowUpRight size={17} />
                 </a>
               )}
