@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { LuArrowDown, LuArrowRight, LuArrowUpRight, LuDownload, LuMail, LuMapPin, LuCpu, LuNetwork, LuDatabase, LuCode, LuLayers3, LuCheck, LuMenu, LuX } from 'react-icons/lu';
 import { FaLinkedinIn } from 'react-icons/fa';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -17,6 +17,55 @@ const skillGroups = [
 
 function Tags({ items }: { items: string[] }) {
   return <div className="tags">{items.map(t => <span key={t}>{t}</span>)}</div>;
+}
+
+function BrinVisual() {
+  const [slide, setSlide] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => setSlide(s => (s + 1) % 2), 6000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  return (
+    <div className="brin-carousel">
+      <div className={'brin-slide' + (slide === 0 ? ' is-active' : '')}>
+        <div className="research-data">
+          <div className="research-heading"><span>Bi-LSTM + GloVe</span><LuCpu size={25} /></div>
+          <div className="research-score">89.11<span>%</span></div>
+          <p>Test accuracy · GloVe 100d</p>
+          <div className="chart-bars" aria-label="Reported accuracy: GloVe 100d 89.11%, 200d 87.66%, 300d 87.66%">
+            {[['100d', '89.11'], ['200d', '87.66'], ['300d', '87.66']].map(([n, v], j) => (
+              <div className="chart-row" key={n}>
+                <span>{n}</span>
+                <div><i className={j === 0 ? 'best-bar' : ''} style={{ width: v + '%' }} /></div>
+                <span>{v}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className={'brin-slide' + (slide === 1 ? ' is-active' : '')}>
+        <div className="brin-shot">
+          <div className="browser-bar"><span /><span /><span /><p>brin-project-kp.vercel.app</p></div>
+          <img src="/images/brin-dashboard.jpg" alt="BRIN autonomous vehicle sentiment dashboard" loading="lazy" />
+        </div>
+      </div>
+      <div className="brin-dots" role="tablist" aria-label="BRIN project visuals">
+        {[0, 1].map(i => (
+          <button
+            key={i}
+            className={'brin-dot' + (slide === i ? ' is-active' : '')}
+            onClick={() => setSlide(i)}
+            aria-label={'Show slide ' + (i + 1)}
+            aria-selected={slide === i}
+            role="tab"
+          />
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function Home() {
@@ -76,22 +125,7 @@ export default function Home() {
         </div>
       );
     }
-    return (
-      <div className="research-data">
-        <div className="research-heading"><span>Bi-LSTM + GloVe</span><LuCpu size={25} /></div>
-        <div className="research-score">89.11<span>%</span></div>
-        <p>Test accuracy · GloVe 100d</p>
-        <div className="chart-bars" aria-label="Reported accuracy: GloVe 100d 89.11%, 200d 87.66%, 300d 87.66%">
-          {[['100d', '89.11'], ['200d', '87.66'], ['300d', '87.66']].map(([n, v], j) => (
-            <div className="chart-row" key={n}>
-              <span>{n}</span>
-              <div><i className={j === 0 ? 'best-bar' : ''} style={{ width: v + '%' }} /></div>
-              <span>{v}%</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
+    return <BrinVisual />;
   }
 
   return (
