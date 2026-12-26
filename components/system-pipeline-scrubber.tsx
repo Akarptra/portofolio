@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
+import './system-pipeline-scrubber.css';
 import { LuTerminal, LuCpu, LuNetwork, LuCheck, LuRadio, LuWorkflow, LuZap, LuServer } from 'react-icons/lu';
 
 interface StageData {

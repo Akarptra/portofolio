@@ -1,388 +1,435 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { LuArrowDown, LuArrowRight, LuArrowUpRight, LuDownload, LuMail, LuMapPin, LuCpu, LuNetwork, LuDatabase, LuCode, LuLayers3, LuCheck, LuMenu, LuX } from 'react-icons/lu';
-import { FaLinkedinIn } from 'react-icons/fa';
+import { useState, useEffect, useRef, type CSSProperties, type MouseEvent } from 'react';
+import { LuArrowUpRight, LuCheck, LuCopy, LuDownload, LuLanguages, LuMail, LuMapPin, LuMenu, LuMoon, LuSun, LuX } from 'react-icons/lu';
+import { FaInstagram, FaLinkedinIn, FaThreads } from 'react-icons/fa6';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { projects, type Project } from './projects';
+import { projectsInIndonesian } from './projects.id';
 import { CertificationSection } from './certification-section';
+import { LogoMark } from '@/components/logo-mark';
 import { ScrollProgressBar } from '@/components/scroll-progress-bar';
 import { ScrollCraftHero } from '@/components/scroll-craft-hero';
+import { World } from '@/components/world';
+import { toggleLanguage, useLanguage } from '@/lib/language';
 
-const skillGroups = [
-  { Icon: LuCpu, title: 'Machine Learning & Neural Architectures', text: 'Evaluated NLP sentiment models, recommendation engines, and custom loss functions.', tags: ['Python', 'TensorFlow', 'Scikit-learn', 'NLP', 'Pandas', 'Bi-LSTM'] },
-  { Icon: LuNetwork, title: 'Autonomous AI Agents & Cloud Infra', text: 'Multi-agent orchestration flywheels, real-time Discord stream radaring, and resilient Linux ARM64 nodes.', tags: ['Hermes Agent', 'Linux ARM64', 'Docker', 'AsyncIO', 'Discord.py', 'Next.js 16'] },
-  { Icon: LuDatabase, title: 'Fullstack & Financial ERP Engines', text: 'PSAK balanced double-entry accounting ledgers, serverless SQLite, and high-contrast editorial web systems.', tags: ['TypeScript', 'Prisma ORM', 'SQLite WAL', 'Tailwind CSS', 'Vercel Edge', 'Git'] },
+/** English, then Indonesian. */
+type Pair<T = string> = [T, T];
+
+const skillGroups: { title: Pair; text: Pair; tags: string[] }[] = [
+  { title: ['Machine Learning & Neural Architectures', 'Machine Learning & Arsitektur Neural'], text: ['Evaluated NLP sentiment models, recommendation engines, and custom loss functions.', 'Mengevaluasi model sentimen NLP, mesin rekomendasi, dan fungsi loss khusus.'], tags: ['Python', 'TensorFlow', 'Scikit-learn', 'NLP', 'Pandas', 'Bi-LSTM'] },
+  { title: ['Autonomous AI Agents & Cloud Infra', 'Agen AI Otonom & Infrastruktur Cloud'], text: ['Multi-agent orchestration flywheels, real-time Discord stream radaring, and resilient Linux ARM64 nodes.', 'Orkestrasi multi-agent, pemantauan stream real-time di Discord, dan node Linux ARM64 yang tangguh.'], tags: ['Hermes Agent', 'Linux ARM64', 'Docker', 'AsyncIO', 'Discord.py', 'Next.js 16'] },
+  { title: ['Fullstack & Financial ERP Engines', 'Fullstack & Mesin ERP Keuangan'], text: ['PSAK balanced double-entry accounting ledgers, serverless SQLite, and high-contrast editorial web systems.', 'Buku besar akuntansi double-entry PSAK yang seimbang, SQLite serverless, dan sistem web editorial berkontras tinggi.'], tags: ['TypeScript', 'Prisma ORM', 'SQLite WAL', 'Tailwind CSS', 'Vercel Edge', 'Git'] },
 ];
+
+const projectImages: Record<string, { src: string; alt: Pair; width: number; height: number }> = {
+  akarporos: { src: '/images/akarporos.jpg', alt: ['Akar Poros AI studio brand identity', 'Identitas brand studio AI Akar Poros'], width: 1254, height: 1254 },
+  alertflow: { src: '/images/alertflow.jpg', alt: ['AlertFlow stream radar Discord bot', 'Bot Discord AlertFlow untuk memantau stream'], width: 1280, height: 453 },
+  finance: { src: '/images/akarporos-finance.jpg', alt: ['Akar Poros Finance PSAK accounting ERP', 'ERP akuntansi PSAK Akar Poros Finance'], width: 1280, height: 800 },
+  nutrimood: { src: '/images/nutrimood.png', alt: ['NutriMood web application for personalized meal recommendations', 'Aplikasi web NutriMood untuk rekomendasi makanan personal'], width: 1728, height: 972 },
+  uangkukemana: { src: '/images/uangkukemana.webp', alt: ['UangKuKemana home, wallet, and spending analysis screens with sample data', 'Layar beranda, dompet, dan analisis pengeluaran UangKuKemana dengan data contoh'], width: 1280, height: 660 },
+  topics: { src: '/images/youtube-topics.webp', alt: ['Map of 6,603 comments: 2,708, 1,103 and 83 in three topics, 2,709 left as noise', 'Peta 6.603 komentar: 2.708, 1.103, dan 83 dalam tiga topik, 2.709 sebagai noise'], width: 1280, height: 660 },
+  dibawahpanji: { src: '/images/di-bawah-panji.webp', alt: ['Three frames from the videos: Jing Ke with a dagger, Qin Shi Huang, and a map of the Qin empire', 'Tiga cuplikan video: Jing Ke dengan belati, Qin Shi Huang, dan peta kekaisaran Qin'], width: 1280, height: 660 },
+  calisfun: { src: '/images/calisfun.webp', alt: ['CalisFun lesson list, home page, and a counting question', 'Daftar pelajaran, halaman depan, dan soal berhitung CalisFun'], width: 1280, height: 660 },
+  ganeshafit: { src: '/images/ganeshafit.webp', alt: ['GaneshaFit dashboard and visitor arrivals page with made-up visitors', 'Beranda dan halaman kedatangan GaneshaFit dengan pengunjung karangan'], width: 1280, height: 660 },
+  tfx: { src: '/images/tfx-pipeline.webp', alt: ['The ten pipeline components in order, from ExampleGen to Pusher', 'Sepuluh komponen pipeline berurutan, dari ExampleGen sampai Pusher'], width: 1280, height: 660 },
+};
+
+const navigation: { id: string; label: Pair }[] = [
+  { id: 'work', label: ['Work', 'Karya'] },
+  { id: 'about', label: ['About', 'Tentang'] },
+  { id: 'experience', label: ['Experience', 'Pengalaman'] },
+  { id: 'certification', label: ['Credentials', 'Sertifikat'] },
+];
+
+/** Date, kind, title, organisation, detail, then what was done: one paragraph, or several list items. */
+const experience: Pair<string[]>[] = [
+  [
+    ['Dec 2026 to present', 'Internship', 'Data Analyst Intern - Fullstack & AI Development', 'PT. Medika Antapani', 'Bandung, West Java, Indonesia · On-site', 'Analyzed financial data and traced input errors in purchasing and VAT records', 'Visualized data findings and prepared analysis reports for team follow-up', 'Built a financial ERP using Next.js, NestJS, and Prisma', 'Developed role-based login, dashboards, pharmacy inventory, billing, and financial reports', 'Designed Open API integration, system security, and local LLM planning for internal clinic needs'],
+    ['Des 2026 sampai sekarang', 'Magang', 'Data Analyst Intern - Fullstack & AI Development', 'PT. Medika Antapani', 'Bandung, Jawa Barat, Indonesia · On-site', 'Menganalisis data keuangan dan menelusuri kesalahan input pada catatan pembelian dan PPN', 'Memvisualisasikan temuan data dan menyusun laporan analisis untuk ditindaklanjuti tim', 'Membangun ERP keuangan dengan Next.js, NestJS, dan Prisma', 'Mengembangkan login berbasis peran, dashboard, inventaris farmasi, penagihan, dan laporan keuangan', 'Merancang integrasi Open API, keamanan sistem, dan rencana LLM lokal untuk kebutuhan internal klinik'],
+  ],
+  [
+    ['2026 to present', 'Founder & Builder', 'AI Studio & Systems Engineer', 'Akar Poros & AlertFlow', 'Tech Ecosystem', 'Architected autonomous AI agent flywheels, Discord notification engines, and PSAK financial ERP tooling across cloud and edge platforms.'],
+    ['2026 sampai sekarang', 'Pendiri & pembuat', 'AI Studio & Systems Engineer', 'Akar Poros & AlertFlow', 'Ekosistem teknologi', 'Merancang alur kerja agen AI otonom, mesin notifikasi Discord, dan perangkat ERP keuangan PSAK di platform cloud dan edge.'],
+  ],
+  [
+    ['Jul to Aug 2025', 'Research practical work', 'Machine Learning Practical Work', 'Badan Riset dan Inovasi Nasional', 'BRIN', 'Developed NLP sentiment models, evaluated their performance, built an interactive dashboard, and co-authored a research report.'],
+    ['Jul sampai Agu 2025', 'Kerja praktik riset', 'Kerja Praktik Machine Learning', 'Badan Riset dan Inovasi Nasional', 'BRIN', 'Mengembangkan model sentimen NLP, mengevaluasi performanya, membuat dashboard interaktif, dan ikut menulis laporan riset.'],
+  ],
+  [
+    ['Feb to Jul 2025', 'Intensive cohort', 'Machine Learning Engineer Cohort', 'Coding Camp', 'DBS Foundation', 'Completed six months of data and machine learning training. Led the NutriMood capstone team through planning, collaboration, and delivery.'],
+    ['Feb sampai Jul 2025', 'Pelatihan intensif', 'Program Machine Learning Engineer', 'Coding Camp', 'DBS Foundation', 'Menyelesaikan pelatihan data dan machine learning selama enam bulan. Memimpin tim capstone NutriMood dari perencanaan, kolaborasi, sampai proyeknya selesai.'],
+  ],
+  [
+    ['Mar 2023 to Jan 2024', 'Community leadership', 'Assistant Public Relations Manager', 'Google Developer Student Clubs', 'UNIKOM', 'Helped manage community communications and coordinate technology events for the university\'s developer community.'],
+    ['Mar 2023 sampai Jan 2024', 'Kepemimpinan komunitas', 'Assistant Public Relations Manager', 'Google Developer Student Clubs', 'UNIKOM', 'Membantu mengelola komunikasi komunitas dan mengoordinasikan acara teknologi untuk komunitas developer di kampus.'],
+  ],
+];
+
+const email = 'rakario14@gmail.com';
+
+const gmailLink = {
+  href: 'https://mail.google.com/mail/?view=cm&fs=1&tf=cm&to=' + email,
+  target: '_blank',
+  rel: 'noopener noreferrer',
+  // On phones Gmail's web link lands on the inbox instead of a new message, so open the mail app there.
+  onClick(event: MouseEvent) {
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
+    event.preventDefault();
+    window.location.href = 'mailto:' + email;
+  },
+};
+
+const socials = [
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/rakaputrapratidina/', Icon: FaLinkedinIn },
+  { name: 'Instagram', href: 'https://www.instagram.com/rputra.p/', Icon: FaInstagram },
+  { name: 'Threads', href: 'https://www.threads.com/@rputra.p', Icon: FaThreads },
+];
+
+/** Keeps the browser bar on phones in the page's colour. */
+function tintBrowser() {
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', document.documentElement.dataset.theme === 'dark' ? '#05070c' : '#f1f4fa');
+}
+
+function toggleTheme() {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  tintBrowser();
+  try { localStorage.setItem('theme', theme); } catch { /* private mode: the choice lasts for this visit */ }
+}
 
 function Tags({ items }: { items: string[] }) {
   return <div className="tags">{items.map(t => <span key={t}>{t}</span>)}</div>;
 }
 
 function BrinVisual() {
+  const { t } = useLanguage();
   const [slide, setSlide] = useState(0);
+  const [auto, setAuto] = useState(true);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!auto || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = window.setInterval(() => setSlide(s => (s + 1) % 2), 6000);
     return () => window.clearInterval(t);
-  }, []);
+  }, [auto]);
 
   return (
-    <div className="brin-carousel">
+    <>
       <div className={'brin-slide' + (slide === 0 ? ' is-active' : '')}>
-        <img
-          className="brin-full"
-          src="/images/brin-dashboard.jpg"
-          alt="BRIN autonomous vehicle sentiment dashboard"
-          loading="lazy"
-        />
+        <img src="/images/brin-dashboard.jpg" alt={t('BRIN autonomous vehicle sentiment dashboard', 'Dashboard sentimen kendaraan otonom BRIN')} width={1280} height={628} loading="lazy" />
       </div>
-      <div className={'brin-slide' + (slide === 1 ? ' is-active' : '')}>
-        <div className="research-data">
-          <div className="research-heading"><span>Bi-LSTM + GloVe</span><LuCpu size={25} /></div>
-          <div className="research-score">89.11<span>%</span></div>
-          <p>Test accuracy · GloVe 100d</p>
-          <div className="chart-bars" aria-label="Reported accuracy: GloVe 100d 89.11%, 200d 87.66%, 300d 87.66%">
-            {[['100d', '89.11'], ['200d', '87.66'], ['300d', '87.66']].map(([n, v], j) => (
-              <div className="chart-row" key={n}>
-                <span>{n}</span>
-                <div><i className={j === 0 ? 'best-bar' : ''} style={{ width: v + '%' }} /></div>
-                <span>{v}%</span>
-              </div>
-            ))}
-          </div>
+      <div className={'brin-slide research-data' + (slide === 1 ? ' is-active' : '')}>
+        <p>Bi-LSTM + GloVe</p>
+        <div className="research-score">89.11<span>%</span></div>
+        <p>{t('Test accuracy', 'Akurasi uji')} · GloVe 100d</p>
+        <div className="chart-bars" role="img" aria-label={t('Reported accuracy', 'Akurasi di laporan') + ': GloVe 100d 89.11%, 200d 87.66%, 300d 87.66%'}>
+          {[['100d', '89.11'], ['200d', '87.66'], ['300d', '87.66']].map(([n, v]) => (
+            <div className="chart-row" key={n}>
+              <span>{n}</span>
+              <div><i style={{ width: v + '%' }} /></div>
+              <span>{v}%</span>
+            </div>
+          ))}
         </div>
       </div>
-      <div className="brin-dots" role="tablist" aria-label="BRIN project visuals">
-        {[0, 1].map(i => (
-          <button
-            key={i}
-            className={'brin-dot' + (slide === i ? ' is-active' : '')}
-            onClick={() => setSlide(i)}
-            aria-label={'Show slide ' + (i + 1)}
-            aria-selected={slide === i}
-            role="tab"
-          />
+      <div className="brin-dots" role="group" aria-label={t('BRIN project visuals', 'Gambar proyek BRIN')}>
+        {[t('Show dashboard', 'Tampilkan dashboard'), t('Show model accuracy', 'Tampilkan akurasi model')].map((name, i) => (
+          <button key={name} aria-label={name} aria-pressed={slide === i} onClick={() => { setSlide(i); setAuto(false); }} />
         ))}
       </div>
-    </div>
+    </>
   );
 }
 
 export default function Home() {
+  const { lang, t } = useLanguage();
   const [selected, setSelected] = useState<Project | null>(null);
   const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [section, setSection] = useState('');
+  const opener = useRef<HTMLElement | null>(null);
+  const thumb = useRef<HTMLSpanElement | null>(null);
+  const shown = t(projects, projects.map(p => ({ ...p, ...projectsInIndonesian[p.id] })));
+
+  useEffect(() => {
+    // The header pulls in once the page has moved.
+    function shrink() {
+      document.documentElement.toggleAttribute('data-scrolled', window.scrollY > 40);
+    }
+    const spy = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
+      setSection(current => isIntersecting ? target.id : current === target.id ? '' : current);
+    }), { rootMargin: '-45% 0px -55% 0px' });
+
+    tintBrowser();
+    shrink();
+    window.addEventListener('scroll', shrink, { passive: true });
+    document.querySelectorAll('main section[id]').forEach(el => spy.observe(el));
+    return () => {
+      window.removeEventListener('scroll', shrink);
+      spy.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    // Slides the highlight under the link of the section on screen.
+    const link = thumb.current?.parentElement?.querySelector<HTMLElement>('[aria-current]');
+    if (!thumb.current) return;
+    thumb.current.style.opacity = link ? '1' : '0';
+    if (link) {
+      thumb.current.style.width = link.offsetWidth + 'px';
+      thumb.current.style.transform = `translateX(${link.offsetLeft}px)`;
+    }
+  }, [section, lang]);
+
+  useEffect(() => {
+    // The saved language is on screen now, so the page can show. See the script in layout.tsx.
+    if (document.documentElement.lang === lang) delete document.documentElement.dataset.translating;
+  }, [lang]);
 
   function scrollTo(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(id)?.scrollIntoView();
   }
 
   async function copyEmail() {
     try {
-      await navigator.clipboard.writeText('rakario14@gmail.com');
+      await navigator.clipboard.writeText(email);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      window.location.href = 'mailto:rakario14@gmail.com';
+      window.location.href = 'mailto:' + email;
     }
-  }
-
-  function getVisualClass(id: string) {
-    if (id === 'akarporos') return 'akarporos-visual';
-    if (id === 'alertflow') return 'alertflow-visual';
-    if (id === 'finance') return 'finance-visual';
-    if (id === 'nutrimood') return 'nutrimood-visual';
-    return 'research-visual';
-  }
-
-  function renderVisual(p: Project, i: number) {
-    if (p.id === 'akarporos') {
-      return (
-        <div className="akarporos-preview">
-          <img src="/images/akarporos.jpg" alt="Akar Poros AI studio brand identity" loading="lazy" />
-        </div>
-      );
-    }
-    if (p.id === 'alertflow') {
-      return (
-        <div className="alertflow-preview">
-          <img src="/images/alertflow.jpg" alt="AlertFlow stream radar Discord bot" loading="lazy" />
-        </div>
-      );
-    }
-    if (p.id === 'finance') {
-      return (
-        <div className="finance-preview">
-          <img src="/images/akarporos-finance.jpg" alt="Akar Poros Finance PSAK accounting ERP" loading="lazy" />
-        </div>
-      );
-    }
-    if (p.id === 'nutrimood') {
-      return (
-        <div className="browser-preview">
-          <div className="browser-bar"><span /><span /><span /><p>nutrimoodv.vercel.app</p></div>
-          <img src="/images/nutrimood.png" alt="NutriMood web application for personalized meal recommendations" width={1728} height={972} loading="lazy" />
-        </div>
-      );
-    }
-    return <BrinVisual />;
   }
 
   return (
     <>
       <ScrollProgressBar />
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main">{t('Skip to content', 'Langsung ke isi')}</a>
 
-      <header className="site-header">
-        <div className="container nav-wrap">
-          <a className="wordmark" href="/" aria-label="Raka Putra, home" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
-            <img src="/images/logo-r.jpg" alt="Logo" width={32} height={32} className="wordmark-logo" />
+      <header className="site-header" onKeyDown={(e) => { if (e.key === 'Escape') setMenu(false) }}>
+        <div className={'bar' + (menu ? ' is-open' : '')}>
+          <a className="wordmark" href="/" aria-label={t('Raka Putra, home', 'Raka Putra, beranda')} onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }) }}>
+            <LogoMark size={40} />
             <span>raka.</span>
           </a>
-          <nav className={'navigation' + (menu ? ' is-open' : '')} aria-label="Main navigation">
-            {[['Work', 'work'], ['About', 'about'], ['Experience', 'experience'], ['Credentials', 'certification']].map(([label, id]) => (
-              <a href={'#' + id} key={id} onClick={(e) => { e.preventDefault(); scrollTo(id); setMenu(false) }}>{label}</a>
+          <nav id="navigation" className="navigation" aria-label={t('Main navigation', 'Navigasi utama')}>
+            <span className="nav-thumb" ref={thumb} aria-hidden="true" />
+            {navigation.map(({ id, label }) => (
+              <a href={'#' + id} key={id} aria-current={section === id ? 'location' : undefined} onClick={(e) => { e.preventDefault(); scrollTo(id); setMenu(false) }}>{t(...label)}</a>
             ))}
-            <a className="nav-contact" href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('contact'); setMenu(false) }}>
-              Let’s talk <LuArrowUpRight size={16} />
-            </a>
+            <a className="menu-contact" href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('contact'); setMenu(false) }}>{t('Let’s talk', 'Hubungi saya')}</a>
           </nav>
-          <button className="mobile-menu" aria-label={menu ? 'Close navigation' : 'Open navigation'} aria-expanded={menu} onClick={() => setMenu(!menu)}>
-            {menu ? <LuX size={24} /> : <LuMenu size={24} />}
-          </button>
+          <div className="bar-actions">
+            <button className="tool language" aria-label={t('Language: EN. Switch to Indonesian', 'Bahasa: ID. Ganti ke bahasa Inggris')} onClick={toggleLanguage}>
+              <LuLanguages size={18} aria-hidden="true" />{lang.toUpperCase()}
+            </button>
+            <button className="tool" aria-label={t('Switch between light and dark theme', 'Ganti tema terang atau gelap')} onClick={toggleTheme}>
+              <LuMoon className="when-light" size={18} aria-hidden="true" />
+              <LuSun className="when-dark" size={18} aria-hidden="true" />
+            </button>
+            <a className="nav-contact button primary small" href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('contact'); setMenu(false) }}>{t('Let’s talk', 'Hubungi saya')}</a>
+            <button className="tool mobile-menu" aria-label={menu ? t('Close navigation', 'Tutup menu') : t('Open navigation', 'Buka menu')} aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>
+              {menu ? <LuX size={20} aria-hidden="true" /> : <LuMenu size={20} aria-hidden="true" />}
+            </button>
+          </div>
         </div>
       </header>
 
-      <main id="main">
-        {/* Dimensional Layered Hero */}
-        <ScrollCraftHero onExploreWork={() => scrollTo('work')} />
+      <div className="landing">
+        <World />
+        <main id="main">
+          <ScrollCraftHero onExploreWork={() => scrollTo('work')} />
 
-        {/* Credibility / Technical Trust Strip */}
-        <div className="credibility container">
-          <p className="mono">LEARNED &amp;<br />BUILT WITH</p>
-          <div className="org"><strong>BRIN</strong><span>Research &amp; innovation</span></div>
-          <div className="org"><strong>Coding Camp<span className="accent">.</span></strong><span>Powered by DBS Foundation</span></div>
-          <div className="org gdsc"><LuCode /><div><strong>Google Developer<br />Student Clubs</strong><span>UNIKOM</span></div></div>
-        </div>
-
-        {/* Selected Work Section */}
-        <section id="work" className="work-section container" aria-labelledby="work-title">
-          <div className="section-top">
-            <div>
-              <p className="eyebrow">SELECTED WORK</p>
-              <h2 id="work-title">From experiments<br />to <span className="subtle">working products.</span></h2>
-            </div>
-            <p className="section-note">Production systems, applied machine learning,<br className="desktop-break" /> and active digital products.</p>
+          <div className="credibility pane container">
+            <p>{t('Learned and built with', 'Belajar dan berkarya bersama')}</p>
+            <div className="org"><strong>BRIN</strong><span>{t('Research & innovation', 'Riset & inovasi')}</span></div>
+            <div className="org"><strong>Coding Camp</strong><span>{t('Powered by DBS Foundation', 'Didukung DBS Foundation')}</span></div>
+            <div className="org"><strong>Google Developer Student Clubs</strong><span>UNIKOM</span></div>
           </div>
 
-          <div className="featured-grid">
-            {projects.slice(0, 5).map((p, i) => (
-              <article className="project-card" key={p.id}>
-                <button
-                  className={'project-visual ' + getVisualClass(p.id)}
-                  onClick={() => setSelected(p)}
-                  aria-label={'Read ' + p.title + ' case study'}
-                >
-                  <span className="image-label">{p.title.toUpperCase()}</span>
-                  {renderVisual(p, i)}
-                  <span className="project-type">
-                    {p.id === 'finance' ? (
-                      <span className="badge-pill active-build"><span />Active UI Build</span>
-                    ) : (
-                      p.badge || 'PROJECT'
-                    )}
-                  </span>
-                </button>
-                <div className="project-body">
-                  <p className="eyebrow">{p.category}</p>
-                  <div className="project-title-row">
+          <section id="work" className="work-section container" aria-labelledby="work-title">
+            <div className="head" data-stream=".85 .14 1">
+              <h2 id="work-title">{t('From experiments to working products.', 'Dari eksperimen sampai jadi produk.')}</h2>
+              <p>{t('Production systems, applied machine learning, and active digital products.', 'Sistem produksi, machine learning terapan, dan produk digital yang aktif.')}</p>
+            </div>
+
+            <div className="featured-grid" data-stream=".34 .17 1">
+              {shown.slice(0, 11).map(p => (
+                <article className="project-card pane reveal" key={p.id}>
+                  <div className={'project-visual ' + p.id + '-visual'}>
+                    {projectImages[p.id] ? <img {...projectImages[p.id]} alt={t(...projectImages[p.id].alt)} loading="lazy" /> : <BrinVisual />}
+                    {p.badge && <span className="project-badge">{p.badge}</span>}
+                  </div>
+                  <div className="project-body">
+                    <p className="eyebrow">{p.category}</p>
                     <h3>{p.title}</h3>
-                    <button className="icon-button" aria-label={'Read ' + p.title + ' case study'} onClick={() => setSelected(p)}>
-                      <LuArrowUpRight />
-                    </button>
+                    <p className="project-summary">{p.summary}</p>
+                    <Tags items={p.stack.slice(0, 3)} />
+                    <div className="project-footer">
+                      <button className="button clear small stretched" aria-label={t('View case study', 'Lihat studi kasus') + ': ' + p.title} aria-haspopup="dialog" onClick={() => setSelected(p)}>{t('View case study', 'Lihat studi kasus')}</button>
+                      {p.link && (
+                        <a className="text-link" href={p.link} target="_blank" rel="noopener noreferrer">
+                          {p.linkLabel || t('Visit project', 'Buka proyek')} <LuArrowUpRight size={15} aria-hidden="true" />
+                        </a>
+                      )}
+                      {p.secondaryLink && (
+                        <a className="text-link" href={p.secondaryLink} target="_blank" rel="noopener noreferrer">
+                          {p.secondaryLinkLabel || t('Visit project', 'Buka proyek')} <LuArrowUpRight size={15} aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
                   </div>
-                  <p>{p.summary}</p>
-                  <Tags items={p.stack.slice(0, 3)} />
-                  <div className="project-footer">
-                    <button onClick={() => setSelected(p)}>View case study <LuArrowRight size={16} /></button>
-                    {p.link && (
-                      <a href={p.link} target="_blank" rel="noopener noreferrer">
-                        {p.linkLabel || 'Visit project'} <LuArrowUpRight size={15} />
-                      </a>
-                    )}
-                    {p.secondaryLink && (
-                      <a href={p.secondaryLink} target="_blank" rel="noopener noreferrer">
-                        {p.secondaryLinkLabel || 'Visit project'} <LuArrowUpRight size={15} />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <div className="systems-heading">
-            <div>
-              <span className="mono">CURRENT EXPLORATIONS</span>
-              <h3>Beyond the notebook.</h3>
-            </div>
-            <p>Independent builds in AI, cloud, and automation.</p>
-          </div>
-
-          <div className="systems-grid">
-            {projects.slice(5, 8).map((p, i) => {
-              const Icon = [LuNetwork, LuCpu, LuDatabase][i];
-              return (
-                <article className="system-card" key={p.id}>
-                  <div className="system-card-top">
-                    <div className="system-icon"><Icon size={24} /></div>
-                    <span className="mono">MODULE {i + 1}</span>
-                  </div>
-                  <p className="system-label">{p.category}</p>
-                  <h3>{p.title}</h3>
-                  <p className="system-description">{p.summary}</p>
-                  <div className="mini-stack">{p.stack.slice(0, 3).join(' / ')}</div>
-                  <button className="text-link" onClick={() => setSelected(p)}>
-                    Explore the build <LuArrowUpRight size={16} />
-                  </button>
                 </article>
-              );
-            })}
-          </div>
+              ))}
+            </div>
 
-          <div className="more-work">
-            <div className="more-work-heading">
-              <LuLayers3 size={20} />
-              <h3>More from the workbench</h3>
-              <span className="mono">ACADEMIC &amp; RESEARCH</span>
+            <div className="head head-small" data-stream=".80 .16 1">
+              <h3>{t('Beyond the notebook.', 'Di luar notebook.')}</h3>
+              <p>{t('Independent builds in AI, cloud, and automation.', 'Proyek mandiri di bidang AI, cloud, dan otomasi.')}</p>
             </div>
-            {projects.slice(8).map((p, i) => (
-              <button className="work-row" key={p.id} onClick={() => setSelected(p)}>
-                <span className="work-row-number mono">{i + 1}</span>
-                <span className="work-row-title">{p.title}</span>
-                <span className="work-row-stack">{p.stack.slice(1, 3).join(' · ')}</span>
-                <LuArrowUpRight size={19} />
-              </button>
-            ))}
-          </div>
-        </section>
+            <div className="systems-panel pane reveal">
+              {shown.slice(11, 14).map(p => (
+                <article key={p.id}>
+                  <p className="eyebrow">{p.category}</p>
+                  <h4>{p.title}</h4>
+                  <p>{p.summary}</p>
+                  <p className="mini-stack">{p.stack.slice(0, 3).join(', ')}</p>
+                  <button className="button clear small stretched" aria-haspopup="dialog" aria-label={t('Explore the build', 'Lihat proyeknya') + ': ' + p.title} onClick={() => setSelected(p)}>{t('Explore the build', 'Lihat proyeknya')}</button>
+                </article>
+              ))}
+            </div>
 
-        {/* About / Engineering Profile */}
-        <section id="about" className="about-section" aria-labelledby="about-title">
-          <div className="container about-grid">
-            <div>
-              <p className="eyebrow">ENGINEERING PROFILE</p>
-              <h2 id="about-title">Curious by nature.<br /><span className="subtle">Builder by choice.</span></h2>
-              <div className="about-location"><LuMapPin size={17} />Based in Bandung, Indonesia</div>
+            <div className="head head-small" data-stream=".72 .15 1">
+              <h3>{t('More from the workbench', 'Proyek lainnya')}</h3>
+              <p>{t('Coursework and personal builds.', 'Tugas kuliah dan proyek pribadi.')}</p>
             </div>
-            <div className="about-copy">
-              <p>I’m <strong>Raka Putra Pratidina</strong>, an Informatics Engineering student at Universitas Komputer Indonesia. My work connects applied machine learning, autonomous systems, and scalable full-stack products.</p>
-              <p>I founded <strong>Akar Poros</strong> to engineer autonomous agent flywheels and high-performance digital platforms, built <strong>AlertFlow</strong> for sub-10s creator notifications on Discord, and am currently developing <strong>Finance</strong> (a modern PSAK double-entry accounting engine &amp; ERP). I’ve also conducted NLP sentiment research at BRIN and led food recommendation systems.</p>
-              <p className="about-closing">I like understanding the whole system.<br /><span>Then making it work, one piece at a time.</span></p>
+            <div className="more-work pane reveal">
+              {shown.slice(14).map(p => (
+                <button className="work-row" key={p.id} aria-haspopup="dialog" onClick={() => setSelected(p)}>
+                  <span className="work-row-title">{p.title}</span>
+                  <span className="work-row-note">{p.category}</span>
+                  <span className="work-row-note work-row-stack">{p.stack.slice(1, 3).join(', ')}</span>
+                  <span className="button clear small">{t('Open', 'Buka')}</span>
+                </button>
+              ))}
             </div>
-          </div>
-          <div className="container skill-grid">
-            {skillGroups.map(({ Icon, title, text, tags }) => (
-              <div className="skill-block" key={title}>
-                <Icon size={24} />
-                <h3>{title}</h3>
-                <p>{text}</p>
-                <Tags items={tags} />
+          </section>
+
+          <section id="about" className="about-section container" aria-labelledby="about-title">
+            <div className="head" data-stream=".84 .14 1">
+              <h2 id="about-title">{t('Curious by nature. Builder by choice.', 'Selalu penasaran. Memilih untuk membangun.')}</h2>
+              <p className="about-location"><LuMapPin size={18} aria-hidden="true" />{t('Based in Bandung, Indonesia', 'Berdomisili di Bandung, Indonesia')}</p>
+            </div>
+            <div className="about-panel pane reveal">
+              <div className="about-portrait"><img src="/images/raka.jpg" alt="Raka Putra Pratidina" width={630} height={1120} loading="lazy" /></div>
+              <div className="about-copy">
+                <p>{t(
+                  <>I’m <strong>Raka Putra Pratidina</strong>, an Informatics Engineering student at Universitas Komputer Indonesia. My work connects applied machine learning, autonomous systems, and scalable full-stack products.</>,
+                  <>Saya <strong>Raka Putra Pratidina</strong>, mahasiswa Teknik Informatika di Universitas Komputer Indonesia. Pekerjaan saya menghubungkan machine learning terapan, sistem otonom, dan produk full-stack yang skalabel.</>
+                )}</p>
+                <p>{t(
+                  <>I founded <strong>Akar Poros</strong> to engineer autonomous agent flywheels and high-performance digital platforms, built <strong>AlertFlow</strong> for sub-10s creator notifications on Discord, and am currently developing <strong>Finance</strong> (a modern PSAK double-entry accounting engine &amp; ERP). I’ve also conducted NLP sentiment research at BRIN and led food recommendation systems.</>,
+                  <>Saya mendirikan <strong>Akar Poros</strong> untuk membangun alur kerja agen otonom dan platform digital berperforma tinggi, membuat <strong>AlertFlow</strong> untuk notifikasi kreator di Discord dalam waktu kurang dari 10 detik, dan sedang mengembangkan <strong>Finance</strong> (mesin akuntansi double-entry PSAK modern &amp; ERP). Saya juga pernah meneliti sentimen dengan NLP di BRIN dan memimpin pengembangan sistem rekomendasi makanan.</>
+                )}</p>
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Experience & Timeline */}
-        <section id="experience" className="experience-section container" aria-labelledby="experience-title">
-          <div className="experience-intro">
-            <p className="eyebrow">TIMELINE &amp; ROLES</p>
-            <h2 id="experience-title">Learning by<br /><span className="subtle">doing the work.</span></h2>
-            <a className="text-link" href="/documents/raka-putra-cv.pdf" download>Get the full résumé <LuDownload size={16} /></a>
-            <div className="education">
-              <span className="mono">EDUCATION</span>
-              <h3>Informatics Engineering</h3>
-              <p>Universitas Komputer Indonesia</p>
-              <p className="education-detail">2022 - present · GPA 3.83 / 4.00</p>
             </div>
-          </div>
-          <div className="timeline">
-            {[
-              ['2026 - PRESENT', 'Founder & Builder', 'AI Studio & Systems Engineer', 'Akar Poros & AlertFlow', 'Tech Ecosystem', 'Architected autonomous AI agent flywheels, Discord notification engines, and PSAK financial ERP tooling across cloud and edge platforms.'],
-              ['JUL - AUG 2025', 'Research practical work', 'Machine Learning Practical Work', 'Badan Riset dan Inovasi Nasional', 'BRIN', 'Developed NLP sentiment models, evaluated their performance, built an interactive dashboard, and co-authored a research report.'],
-              ['FEB - JUL 2025', 'Intensive cohort', 'Machine Learning Engineer Cohort', 'Coding Camp', 'DBS Foundation', 'Completed six months of data and machine learning training. Led the NutriMood capstone team through planning, collaboration, and delivery.'],
-              ['MAR 2023 - JAN 2024', 'Community leadership', 'Assistant Public Relations Manager', 'Google Developer Student Clubs', 'UNIKOM', 'Helped manage community communications and coordinate technology events for the university\'s developer community.']
-            ].map(([date, kind, title, org, extra, body]) => (
-              <article key={title}>
-                <div className="timeline-meta">
-                  <span className="mono">{date}</span>
-                  <span>{kind}</span>
+            <p className="about-statement" data-stream=".90 .10 .8"><span>{t('I like understanding the whole system. Then making it work, one piece at a time.', 'Saya suka memahami sistem secara utuh. Lalu membuatnya berjalan, bagian demi bagian.')}</span></p>
+            <div className="skill-grid pane reveal" data-stream=".40 .17 1">
+              {skillGroups.map(({ title, text, tags }) => (
+                <div key={title[0]}>
+                  <h3>{t(...title)}</h3>
+                  <p>{t(...text)}</p>
+                  <Tags items={tags} />
                 </div>
-                <h3>{title}</h3>
-                <p className="timeline-org">{org}<span>{extra}</span></p>
-                <p>{body}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
 
-        <CertificationSection />
+          <section id="experience" className="experience-section container" aria-labelledby="experience-title">
+            <div className="experience-intro">
+              <h2 id="experience-title">{t('Learning by doing the work.', 'Belajar dengan langsung mengerjakan.')}</h2>
+              <div className="education">
+                <p>{t('Education', 'Pendidikan')}</p>
+                <h3>{t('Informatics Engineering', 'Teknik Informatika')}</h3>
+                <p>Universitas Komputer Indonesia</p>
+                <p>{t('2022 to present · GPA 3.83 / 4.00', '2022 sampai sekarang · IPK 3.83 / 4.00')}</p>
+              </div>
+              <a className="button clear" href="/documents/raka-putra-cv.pdf" download><LuDownload size={17} aria-hidden="true" />{t('Get the full resume', 'Unduh resume lengkap')}</a>
+            </div>
+            <div className="timeline-panel pane reveal" data-stream=".78 .15 1">
+              <div className="timeline">
+                {experience.map(pair => {
+                  const [date, kind, title, org, detail, ...points] = t(...pair);
+                  return (
+                    <article key={org}>
+                      <div className="timeline-meta"><span>{date}</span><span>{kind}</span></div>
+                      <h3>{title}</h3>
+                      <p className="timeline-org">{org}<span>{detail}</span></p>
+                      {points.length > 1 ? <ul>{points.map(point => <li key={point}>{point}</li>)}</ul> : <p>{points[0]}</p>}
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
 
-        {/* Direct Contact */}
-        <section id="contact" className="contact-section container" aria-labelledby="contact-title">
-          <div className="contact-top">
-            <p className="eyebrow">DIRECT CONTACT</p>
-            <span className="availability"><span />Open to high-impact opportunities</span>
-          </div>
-          <h2 id="contact-title">Have a system<br />in mind? <span className="accent">Let’s engineer it.</span></h2>
-          <div className="contact-bottom">
-            <p>I’m open to opportunities in autonomous systems, machine learning engineering,<br className="desktop-break" /> and scalable backend infrastructure. Let’s start a conversation.</p>
-            <a className="button primary" href="mailto:rakario14@gmail.com">Say hello <LuArrowUpRight size={20} /></a>
-          </div>
-          <div className="contact-links">
-            <a href="mailto:rakario14@gmail.com"><LuMail size={17} />rakario14@gmail.com</a>
-            <button onClick={copyEmail} aria-live="polite">
-              {copied ? <><LuCheck size={14} />Copied</> : 'Copy email'}
-            </button>
-            <a className="linkedin-link" href="https://www.linkedin.com/in/rakaputrapratidina/" target="_blank" rel="noopener noreferrer">
-              <FaLinkedinIn size={14} aria-hidden="true" />LinkedIn <LuArrowUpRight size={14} />
-            </a>
-          </div>
-        </section>
-      </main>
+          <CertificationSection />
 
-      <footer className="container site-footer">
-        <a className="wordmark" href="/" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
-          <img src="/images/logo-r.jpg" alt="Logo" width={28} height={28} className="wordmark-logo" />
-          <span>raka.</span>
-        </a>
-        <span>© {new Date().getFullYear()} Raka Putra Pratidina</span>
-        <a href="/" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Back to top <LuArrowUpRight size={14} /></a>
-      </footer>
+          <section id="contact" className="contact-section container" aria-labelledby="contact-title">
+            <div className="contact-face pane reveal" data-stream=".5 .11 1" data-clear><img src="/images/raka-cutout.webp" alt="Raka Putra Pratidina" width={400} height={400} loading="lazy" /></div>
+            <div className="contact-copy" data-stream=".5 .10 .3">
+              <p className="availability"><span />{t('Open to high-impact opportunities', 'Terbuka untuk peluang yang berdampak besar')}</p>
+              <h2 id="contact-title">{t('Have a system in mind?', 'Punya ide sistem?')}<br />{t('Let’s engineer it.', 'Ayo kita bangun.')}</h2>
+              <p className="contact-lead">{t('I’m open to opportunities in autonomous systems, machine learning engineering, and scalable backend infrastructure. Let’s start a conversation.', 'Saya terbuka untuk peluang di bidang sistem otonom, machine learning engineering, dan infrastruktur backend yang skalabel. Mari mulai dari obrolan.')}</p>
+              <div className="contact-links">
+                <a className="button primary" {...gmailLink}><LuMail size={18} aria-hidden="true" />{t('Say hello', 'Kirim email')}</a>
+                <button className="button clear" onClick={copyEmail} aria-live="polite">
+                  {copied ? <><LuCheck size={17} aria-hidden="true" />{t('Copied', 'Tersalin')}</> : <><LuCopy size={17} aria-hidden="true" />{t('Copy email', 'Salin email')}</>}
+                </button>
+              </div>
+              <div className="socials">
+                {socials.map(({ name, href, Icon }) => (
+                  <a className="button clear small" href={href} key={name} target="_blank" rel="noopener noreferrer"><Icon size={16} aria-hidden="true" />{name}</a>
+                ))}
+              </div>
+            </div>
+          </section>
+        </main>
 
-      {/* Case Study Dialog Modal */}
+        <footer className="site-footer pane container" data-stream=".5 .12 1">
+          <div className="footer-brand">
+            <span className="wordmark"><LogoMark size={40} />raka.</span>
+            <p>{t('AI Systems & ML Engineer in Bandung, Indonesia.', 'AI Systems & ML Engineer di Bandung, Indonesia.')}</p>
+          </div>
+          <nav aria-label="Footer">
+            <h2>{t('Pages', 'Halaman')}</h2>
+            {navigation.map(({ id, label }) => <a href={'#' + id} key={id} onClick={(e) => { e.preventDefault(); scrollTo(id) }}>{t(...label)}</a>)}
+          </nav>
+          <div>
+            <h2>{t('Contact', 'Kontak')}</h2>
+            <a {...gmailLink}>{email}</a>
+            <a href="/documents/raka-putra-cv.pdf" download>{t('Download Resume', 'Unduh Resume')}</a>
+          </div>
+          <div className="footer-end">
+            <span>© {new Date().getFullYear()} Raka Putra Pratidina</span>
+            <a className="back-to-top" href="/" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }) }}>{t('Back to top', 'Kembali ke atas')}</a>
+          </div>
+        </footer>
+      </div>
       <Dialog open={!!selected} onOpenChange={open => { if (!open) setSelected(null); }}>
-        <DialogContent className="case-dialog">
+        <DialogContent className="case-dialog" onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement; }} onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus({ preventScroll: true }); }}>
           {selected && (
             <>
-              <div className="case-meta mono">{selected.category}</div>
+              <p className="eyebrow">{selected.category}</p>
               <DialogTitle className="case-title">{selected.title}</DialogTitle>
               <DialogDescription className="case-description">{selected.summary}</DialogDescription>
               <p className="case-role">{selected.role}</p>
-              <div className="case-flow" aria-label="Project workflow">
-                {selected.flow.map((s, i) => (
-                  <div key={s}>
-                    <span className="mono">0{i + 1}</span>
-                    <p>{s}</p>
-                  </div>
-                ))}
-              </div>
+              <ol className="case-flow" aria-label={t('Project workflow', 'Alur kerja proyek')}>
+                {selected.flow.map((s, i) => <li key={s} style={{ '--i': i } as CSSProperties}>{s}</li>)}
+              </ol>
               {[
-                ['The problem', selected.problem],
-                ['My contribution', selected.approach],
-                ['The outcome', selected.outcome]
+                [t('The problem', 'Masalahnya'), selected.problem],
+                [t('My contribution', 'Kontribusi saya'), selected.approach],
+                [t('The outcome', 'Hasilnya'), selected.outcome]
               ].map(([title, text]) => (
                 <div className="case-section" key={title}>
                   <h3>{title}</h3>
@@ -391,18 +438,18 @@ export default function Home() {
               ))}
               {selected.note && <p className="case-note">{selected.note}</p>}
               <Tags items={selected.stack} />
-              {selected.link && (
-                <a className="button primary case-action" href={selected.link} target="_blank" rel="noopener noreferrer">
-                  {selected.linkLabel || 'Visit project'}
-                  <LuArrowUpRight size={17} />
-                </a>
-              )}
-              {selected.secondaryLink && (
-                <a className="button secondary case-action" href={selected.secondaryLink} target="_blank" rel="noopener noreferrer">
-                  {selected.secondaryLinkLabel || 'Visit project'}
-                  <LuArrowUpRight size={17} />
-                </a>
-              )}
+              <div className="case-actions">
+                {selected.link && (
+                  <a className="button primary" href={selected.link} target="_blank" rel="noopener noreferrer">
+                    {selected.linkLabel || t('Visit project', 'Buka proyek')} <LuArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                )}
+                {selected.secondaryLink && (
+                  <a className="button clear" href={selected.secondaryLink} target="_blank" rel="noopener noreferrer">
+                    {selected.secondaryLinkLabel || t('Visit project', 'Buka proyek')} <LuArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
             </>
           )}
         </DialogContent>
